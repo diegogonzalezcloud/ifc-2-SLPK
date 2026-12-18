@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://diegogonzalezcloud.github.io/ifc-2-SLPK/sitemap.xml

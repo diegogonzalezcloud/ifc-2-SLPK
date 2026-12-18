@@ -1,0 +1,29 @@
+# ifc-2-SLPK
+
+> Free, open-source web app that converts IFC (BIM) models into Esri SLPK scene layer packages (I3S 1.7, 3DObject) entirely in the browser, with georeferencing and optional Autodesk Forma Build Assets data. No server, no account, MIT licence.
+
+- App: https://diegogonzalezcloud.github.io/ifc-2-SLPK/
+- Source: https://github.com/diegogonzalezcloud/ifc-2-SLPK
+- Author: Diego González Pascual (built with Claude Code). Not an official Autodesk or Esri product.
+
+## What it does
+
+1. Reads an IFC file (tested with IFC4 and IFC4.3) with web-ifc: one feature per IFC object, with geometry, colour, name, IFC class, GlobalId, Tag (the Revit ElementId in Revit exports) and property sets.
+2. Georeferences it in one of three ways: IfcMapConversion in the IFC; one or two reference points picked on the model with their latitude/longitude (pasted or chosen on an OpenStreetMap or Esri satellite map); or the origin typed as EPSG, easting, northing, height and rotation.
+3. Optionally joins an Autodesk Forma Build Assets export (.xlsx or .csv) on the IFC GlobalId or another IFC field. Linked objects get ASSET_* fields, custom attributes, colours by asset status and links back to Forma (FORMA_ASSET, FORMA_FILES, FORMA_PACKAGES, FORMA_PHOTOS, FORMA_SHEETS, FORMA_FORMS, FORMA_CORRESPONDENCE, FORMA_ISSUES).
+4. Writes an SLPK in EPSG:3857 (default) or in the IFC's coordinate system, for ArcGIS Online (Content > New item > Your device > hosted scene layer) or for SLPK Viewer.
+
+## Use it
+
+- Open the app and drop an IFC file. URL options: ?sample=1 (Madrid + Forma assets), ?sample=2 (Revit sample in Valencia), ?ifc=path&assets=path&project=FormaProjectId&geo=EPSG,E,N,H,rotation.
+- View the SLPK without an account: https://diegogonzalezcloud.github.io/slpk-viewer/ (source https://github.com/diegogonzalezcloud/slpk-viewer).
+- SLPK/I3S specification: https://github.com/Esri/i3s-spec
+
+## Examples
+
+- examples/madrid-urban-forma-assets/: IFC4.3 urban block (780 objects, from OpenStreetMap, georeferenced EPSG:25830), Forma Build Assets export with 16 assets, resulting SLPK.
+- examples/valencia-revit-sample/: Autodesk Revit basic sample project exported to IFC4 (447 objects, no georeferencing), resulting SLPK placed in Valencia, Spain.
+
+## Limits
+
+One node per SLPK (no levels of detail), no textures, large IFC files need a lot of browser memory.

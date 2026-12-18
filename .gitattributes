@@ -1,0 +1,4 @@
+*.ifc -text
+*.slpk binary
+*.xlsx binary
+*.wasm binary

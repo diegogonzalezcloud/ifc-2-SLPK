@@ -1,0 +1,113 @@
+// i18n.js · English (default) and Spanish UI strings
+const DICT = {
+  en: {
+    appTitle: 'ifc-2-SLPK · IFC → SLPK',
+    privacy: 'Runs locally · your files never leave the browser',
+    stepIfc: 'IFC model', dropIfc: 'Drop an IFC file here or click to choose',
+    stepGeo: 'Georeferencing', geoWaiting: 'Load an IFC first.',
+    geoRotation: 'Rotation (°)', geoEasting: 'Origin easting', geoNorthing: 'Origin northing', geoHeight: 'Origin height', geoApply: 'Apply',
+    geoHint: 'Enter the projected coordinates of the model origin (0,0,0). Values are remembered in this browser.',
+    geoFound: 'Georeferenced from the IFC', geoManual: 'Manual georeferencing', geoMissing: 'No IfcMapConversion in this IFC.',
+    geoSiteHint: 'IfcSite reference: {lat}, {lon}', crs: 'CRS', origin: 'Origin (E, N, H)', rotation: 'Rotation', scale: 'Scale', centre: 'Model centre',
+    stepAssets: 'Forma Build Assets', stepExport: 'Export SLPK', soon: 'Coming next.',
+    emptyView: 'Your model will appear here',
+    reading: 'Reading {name}…', loaded: '{n} objects · {schema}', objects: 'Objects', classes: 'Classes', failed: 'Could not read the file: {msg}',
+    attributes: 'IFC attributes',
+    optional: 'optional', dropAssets: 'Drop the Assets export (.xlsx or .csv) or click to choose',
+    assetsLoaded: '{n} assets · sheet "{sheet}"', assetsNeedIfc: 'Load an IFC first.',
+    joinTitle: 'Link assets to IFC objects', joinExcel: 'Assets column', joinIfc: 'IFC attribute', noJoin: '— no link —',
+    joinResult: '{linked} of {total} assets linked to an IFC object', joinUnlinked: '{n} assets without IFC object: {m} shown as markers (they have latitude/longitude), {k} left out',
+    joinDup: '{n} IFC objects matched more than one asset (first one kept)', joinNone: 'No asset matches. Choose another column or IFC attribute.',
+    joinHint: 'Tip: add a custom attribute in Forma (e.g. "IFCguid") filled with the IFC GlobalId and include it in the export.',
+    priorityTitle: 'Position of linked assets', priorityIfc: 'IFC geometry (keep the model as it is)', priorityAsset: 'Asset latitude / longitude (move the object)',
+    priorityInfo: '{n} linked assets have latitude/longitude.', priorityMoved: '{n} objects moved (up to {d} m).',
+    linksTitle: 'Links to Autodesk Forma', linksOn: 'Create Forma links (Asset, Files, Packages, Photos, Sheets, Forms, Correspondence, Issues)',
+    projectId: 'Forma project ID or any project URL', projectOk: 'Project {id}', projectBad: 'Paste the project ID or a Forma URL that contains /projects/…',
+    fieldsTitle: 'Asset attributes in the SLPK', all: 'all', none: 'none', removeAssets: 'Remove assets', nonAsset: 'Not an asset',
+    exportAttrs: 'SLPK attributes', legendTitle: 'Asset status',
+    geoMode: 'Method', geoModeIfc: 'From the IFC (IfcMapConversion)', geoModePoints: 'Reference points on the model', geoModeOrigin: 'Origin coordinates (EPSG, easting, northing)',
+    point1: 'Point 1', point2: 'Point 2', pickOnModel: 'Pick on model', clickModel: 'Click the model… (Esc)', onMap: 'Map', notPicked: 'Not picked yet',
+    elevation: 'Elevation above sea level (m) · optional', ptRotation: 'Model rotation (° counter-clockwise) · used without point 2',
+    ptHint: 'Click a recognisable spot of the model (a building corner), then paste its coordinates from Google Maps or choose them on the map. A second point far from the first sets the orientation.',
+    mapTitle1: 'Where is point 1?', mapTitle2: 'Where is point 2?', mapStreets: 'Map', mapImagery: 'Imagery', cancel: 'Cancel', usePoint: 'Use this point',
+    mapHint: 'Click the map to place the point; drag the pin to adjust.',
+    needPoint1: 'Pick point 1 on the model first.', needCoords1: 'Enter the latitude and longitude of point 1 (e.g. 40.4301, -3.6995).',
+    ptApplied: 'Applied · model rotation {rot}°', ptScale: 'Distance check between points: {pct} %',
+    ptScaleBad: 'The model and map distances differ a lot: check the points, their coordinates or the model units.',
+    ptNoElevation: 'No elevation given: the model keeps its own heights and may appear below the terrain in ArcGIS.',
+    geoFromPoints: 'Georeferenced from reference points',
+    viewStatus: 'Asset status', viewOriginal: 'Original colours', lockOff: 'Values locked', lockOn: 'Values unlocked',
+    lockHint: 'Click to lock or unlock the attribute values. Changes go into the SLPK.',
+    about: 'About', close: 'Close', aboutBy: 'Developed by', aboutWith: 'with Claude Code.',
+    aboutWhat: 'ifc-2-SLPK converts an IFC model into an Esri Scene Layer Package (SLPK), entirely in your browser. Optionally, an Autodesk Forma Build Assets export adds asset data, status colours and links back to Forma.',
+    aboutAsIs: 'This app is provided "as is", without warranty of any kind. It is not an official Autodesk or Esri solution. It is provided for demonstration purposes only, and any professional use is at the user\'s own responsibility.', editedN: '{n} edited values', discard: 'discard',
+    layerName: 'Layer name', outCrs: 'Coordinate system of the SLPK',
+    crsWebMerc: 'WGS 84 / Web Mercator (EPSG:3857) · global scenes, recommended', crsProject: 'Same as the IFC · local scenes',
+    onlyAssets: 'Export only the objects linked to assets (and markers)', exportBtn: 'Create and download SLPK',
+    exporting: 'Creating SLPK…', exported: '{file} · {mb} MB · {n} objects · {t} triangles · EPSG:{epsg}', needGeo: 'Georeference the model first (step 2).',
+    exportHint: 'Then upload the .slpk to ArcGIS Online (Content → New item → Your device, and publish it as a hosted scene layer), or open it with no account in SLPK Viewer:', viewerLink: 'Open SLPK Viewer ↗',
+  },
+  es: {
+    appTitle: 'ifc-2-SLPK · IFC → SLPK',
+    privacy: 'Funciona en local · tus archivos no salen del navegador',
+    stepIfc: 'Modelo IFC', dropIfc: 'Arrastra aquí un IFC o haz clic para elegirlo',
+    stepGeo: 'Georreferenciación', geoWaiting: 'Carga primero un IFC.',
+    geoRotation: 'Rotación (°)', geoEasting: 'Origen X (Este)', geoNorthing: 'Origen Y (Norte)', geoHeight: 'Cota del origen', geoApply: 'Aplicar',
+    geoHint: 'Introduce las coordenadas proyectadas del origen del modelo (0,0,0). Se recuerdan en este navegador.',
+    geoFound: 'Georreferenciado desde el IFC', geoManual: 'Georreferenciación manual', geoMissing: 'Este IFC no tiene IfcMapConversion.',
+    geoSiteHint: 'Referencia de IfcSite: {lat}, {lon}', crs: 'CRS', origin: 'Origen (E, N, H)', rotation: 'Rotación', scale: 'Escala', centre: 'Centro del modelo',
+    stepAssets: 'Forma Build Assets', stepExport: 'Exportar SLPK', soon: 'Próximamente.',
+    emptyView: 'Aquí aparecerá tu modelo',
+    reading: 'Leyendo {name}…', loaded: '{n} objetos · {schema}', objects: 'Objetos', classes: 'Clases', failed: 'No se pudo leer el archivo: {msg}',
+    attributes: 'Atributos IFC',
+    optional: 'opcional', dropAssets: 'Arrastra la exportación de Assets (.xlsx o .csv) o haz clic para elegirla',
+    assetsLoaded: '{n} assets · hoja "{sheet}"', assetsNeedIfc: 'Carga primero un IFC.',
+    joinTitle: 'Vincular assets con objetos IFC', joinExcel: 'Columna de Assets', joinIfc: 'Atributo IFC', noJoin: '— sin vínculo —',
+    joinResult: '{linked} de {total} assets vinculados a un objeto IFC', joinUnlinked: '{n} assets sin objeto IFC: {m} se muestran como marcadores (tienen latitud/longitud), {k} quedan fuera',
+    joinDup: '{n} objetos IFC coinciden con más de un asset (se queda el primero)', joinNone: 'Ningún asset coincide. Elige otra columna o atributo IFC.',
+    joinHint: 'Consejo: crea en Forma un atributo personalizado (p. ej. "IFCguid") con el GlobalId del IFC e inclúyelo en la exportación.',
+    priorityTitle: 'Posición de los assets vinculados', priorityIfc: 'Geometría del IFC (el modelo no se mueve)', priorityAsset: 'Latitud / longitud del asset (mueve el objeto)',
+    priorityInfo: '{n} assets vinculados tienen latitud/longitud.', priorityMoved: '{n} objetos desplazados (hasta {d} m).',
+    linksTitle: 'Enlaces a Autodesk Forma', linksOn: 'Crear enlaces a Forma (Asset, Files, Packages, Photos, Sheets, Forms, Correspondence, Issues)',
+    projectId: 'ID del proyecto de Forma o cualquier URL del proyecto', projectOk: 'Proyecto {id}', projectBad: 'Pega el ID del proyecto o una URL de Forma que contenga /projects/…',
+    fieldsTitle: 'Atributos de los assets en el SLPK', all: 'todos', none: 'ninguno', removeAssets: 'Quitar assets', nonAsset: 'No es un asset',
+    exportAttrs: 'Atributos del SLPK', legendTitle: 'Estado del asset',
+    geoMode: 'Método', geoModeIfc: 'Desde el IFC (IfcMapConversion)', geoModePoints: 'Puntos de referencia en el modelo', geoModeOrigin: 'Coordenadas del origen (EPSG, X, Y)',
+    point1: 'Punto 1', point2: 'Punto 2', pickOnModel: 'Marcar en el modelo', clickModel: 'Haz clic en el modelo… (Esc)', onMap: 'Mapa', notPicked: 'Sin marcar',
+    elevation: 'Cota sobre el nivel del mar (m) · opcional', ptRotation: 'Rotación del modelo (° antihorario) · si no hay punto 2',
+    ptHint: 'Haz clic en un sitio reconocible del modelo (la esquina de un edificio) y pega sus coordenadas desde Google Maps o elígelas en el mapa. Un segundo punto, lejos del primero, fija la orientación.',
+    mapTitle1: '¿Dónde está el punto 1?', mapTitle2: '¿Dónde está el punto 2?', mapStreets: 'Mapa', mapImagery: 'Satélite', cancel: 'Cancelar', usePoint: 'Usar este punto',
+    mapHint: 'Haz clic en el mapa para colocar el punto; arrastra la chincheta para ajustarlo.',
+    needPoint1: 'Marca primero el punto 1 en el modelo.', needCoords1: 'Escribe la latitud y longitud del punto 1 (p. ej. 40.4301, -3.6995).',
+    ptApplied: 'Aplicado · rotación del modelo {rot}°', ptScale: 'Comprobación de distancia entre puntos: {pct} %',
+    ptScaleBad: 'Las distancias del modelo y del mapa difieren mucho: revisa los puntos, sus coordenadas o las unidades del modelo.',
+    ptNoElevation: 'Sin cota: el modelo mantiene sus alturas y puede quedar bajo el terreno en ArcGIS.',
+    geoFromPoints: 'Georreferenciado con puntos de referencia',
+    viewStatus: 'Estado del asset', viewOriginal: 'Colores originales', lockOff: 'Valores bloqueados', lockOn: 'Valores desbloqueados',
+    lockHint: 'Haz clic para bloquear o desbloquear los valores de los atributos. Los cambios van al SLPK.',
+    about: 'Acerca de', close: 'Cerrar', aboutBy: 'Desarrollada por', aboutWith: 'con Claude Code.',
+    aboutWhat: 'ifc-2-SLPK convierte un modelo IFC en un Esri Scene Layer Package (SLPK), todo en tu navegador. Opcionalmente, una exportación de Autodesk Forma Build Assets añade los datos de los activos, colores por estado y enlaces a Forma.',
+    aboutAsIs: 'Esta app se proporciona "tal cual" (as is), sin garantía de ningún tipo. No es una solución oficial de Autodesk ni de Esri. Se entrega con fines demostrativos y su uso profesional queda bajo la responsabilidad del usuario.', editedN: '{n} valores editados', discard: 'descartar',
+    layerName: 'Nombre de la capa', outCrs: 'Sistema de coordenadas del SLPK',
+    crsWebMerc: 'WGS 84 / Web Mercator (EPSG:3857) · escenas globales, recomendado', crsProject: 'El mismo del IFC · escenas locales',
+    onlyAssets: 'Exportar solo los objetos vinculados a assets (y los marcadores)', exportBtn: 'Crear y descargar SLPK',
+    exporting: 'Creando SLPK…', exported: '{file} · {mb} MB · {n} objetos · {t} triángulos · EPSG:{epsg}', needGeo: 'Georreferencia primero el modelo (paso 2).',
+    exportHint: 'Después sube el .slpk a ArcGIS Online (Contenido → Nuevo elemento → Tu dispositivo, y publícalo como capa de escena alojada) o ábrelo sin cuenta en SLPK Viewer:', viewerLink: 'Abrir SLPK Viewer ↗',
+  },
+};
+
+let lang = localStorage.getItem('ifc2slpk-lang') || (navigator.language?.startsWith('es') ? 'es' : 'en');
+const listeners = [];
+
+export function t(key, vars = {}) {
+  const s = DICT[lang][key] ?? DICT.en[key] ?? key;
+  return s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
+}
+export function getLang() { return lang; }
+export function setLang(l) {
+  lang = DICT[l] ? l : 'en'; localStorage.setItem('ifc2slpk-lang', lang);
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  listeners.forEach(fn => fn(lang));
+}
+export function onLangChange(fn) { listeners.push(fn); }

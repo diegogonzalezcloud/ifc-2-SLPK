@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ifc-2-SLPK · IFC to Esri SLPK converter in the browser</title>
+<meta name="description" content="Free, open-source IFC to SLPK (Esri I3S scene layer package) converter that runs in your browser. Georeference the model, optionally join Autodesk Forma Build Assets data, and publish to ArcGIS Online or view it in SLPK Viewer.">
+<meta name="keywords" content="IFC to SLPK, IFC, SLPK, I3S, scene layer package, BIM to GIS, GeoBIM, ArcGIS Online, Autodesk Forma, Build Assets, web-ifc, georeferencing, IfcMapConversion">
+<meta name="author" content="Diego González Pascual">
+<link rel="canonical" href="https://diegogonzalezcloud.github.io/ifc-2-SLPK/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ifc-2-SLPK · IFC to Esri SLPK in the browser">
+<meta property="og:description" content="Convert IFC models into Esri SLPK scene layers in the browser, with optional Autodesk Forma Build Assets data and links.">
+<meta property="og:url" content="https://diegogonzalezcloud.github.io/ifc-2-SLPK/">
+<meta property="og:image" content="https://diegogonzalezcloud.github.io/ifc-2-SLPK/docs/images/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ifc-2-SLPK","applicationCategory":"DesignApplication","operatingSystem":"Any (web browser)",
+"description":"Browser-based converter from IFC (BIM) to Esri SLPK / I3S 3D object scene layers, with georeferencing and optional Autodesk Forma Build Assets attributes and links.",
+"url":"https://diegogonzalezcloud.github.io/ifc-2-SLPK/","codeRepository":"https://github.com/diegogonzalezcloud/ifc-2-SLPK","license":"https://opensource.org/licenses/MIT",
+"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"author":{"@type":"Person","name":"Diego González Pascual","url":"https://www.linkedin.com/in/diegogonzalezpascual/"}}
+</script>
+<link rel="stylesheet" href="css/app.css">
+<script type="importmap">
+{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/addons/","web-ifc":"./vendor/web-ifc/web-ifc-api.js"}}
+</script>
+<script src="vendor/misc/proj4.js"></script>
+<script src="vendor/misc/pako.min.js"></script>
+<script src="vendor/misc/jszip.min.js"></script>
+<script src="vendor/misc/xlsx.full.min.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">⬢</span>
+    <span class="title" data-i18n="appTitle">ifc-2-SLPK · IFC → SLPK</span>
+  </div>
+  <div class="topbar-right">
+    <span class="privacy" data-i18n="privacy">Runs locally · your files never leave the browser</span>
+    <button type="button" class="linkbtn" id="aboutBtn" data-i18n="about">About</button>
+    <select id="lang" aria-label="Language"><option value="en">English</option><option value="es">Español</option></select>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="sidebar">
+    <section class="step" id="stepIfc">
+      <h2><span class="num">1</span><span data-i18n="stepIfc">IFC model</span></h2>
+      <label class="drop" id="ifcDrop">
+        <input type="file" id="ifcFile" accept=".ifc" hidden>
+        <span data-i18n="dropIfc">Drop an IFC file here or click to choose</span>
+      </label>
+      <div class="status" id="ifcStatus"></div>
+    </section>
+
+    <section class="step" id="stepGeo">
+      <h2><span class="num">2</span><span data-i18n="stepGeo">Georeferencing</span></h2>
+      <div class="status" id="geoStatus" data-i18n="geoWaiting">Load an IFC first.</div>
+      <label class="stack hidden" id="geoModeBox"><span data-i18n="geoMode">Method</span>
+        <select id="geoMode" class="full">
+          <option value="ifc" data-i18n="geoModeIfc">From the IFC (IfcMapConversion)</option>
+          <option value="points" data-i18n="geoModePoints">Reference points on the model</option>
+          <option value="origin" data-i18n="geoModeOrigin">Origin coordinates (EPSG, easting, northing)</option>
+        </select></label>
+
+      <div id="geoPoints" class="hidden">
+        <div class="refpt">
+          <div class="refhead"><span class="dot p1"></span><strong data-i18n="point1">Point 1</strong>
+            <button type="button" class="btn ghost small" id="pick1" data-i18n="pickOnModel">Pick on model</button></div>
+          <div class="hint" id="pt1Local"></div>
+          <div class="row"><input id="pt1LL" placeholder="40.4301, -3.6995" aria-label="Latitude, longitude">
+            <button type="button" class="btn ghost small" id="map1" data-i18n="onMap">Map</button></div>
+          <label class="stack"><span data-i18n="elevation">Elevation above sea level (m) · optional</span><input id="pt1H" type="number" step="any"></label>
+        </div>
+        <div class="refpt">
+          <div class="refhead"><span class="dot p2"></span><strong data-i18n="point2">Point 2</strong><span class="optional" data-i18n="optional">optional</span>
+            <button type="button" class="btn ghost small" id="pick2" data-i18n="pickOnModel">Pick on model</button></div>
+          <div class="hint" id="pt2Local"></div>
+          <div class="row"><input id="pt2LL" placeholder="40.4305, -3.6990" aria-label="Latitude, longitude">
+            <button type="button" class="btn ghost small" id="map2" data-i18n="onMap">Map</button></div>
+        </div>
+        <label class="stack" id="ptRotBox"><span data-i18n="ptRotation">Model rotation (° counter-clockwise) · used without point 2</span><input id="ptRot" type="number" step="any" value="0"></label>
+        <div class="status" id="ptStatus"></div>
+        <button type="button" class="btn wide" id="ptApply" data-i18n="geoApply">Apply</button>
+        <p class="hint" data-i18n="ptHint">Click a recognisable spot of the model (a building corner), then paste its coordinates from Google Maps or choose them on the map. A second point far from the first sets the orientation.</p>
+      </div>
+
+      <form id="geoForm" class="grid hidden">
+        <label><span>EPSG</span><input id="geoEpsg" type="number" required></label>
+        <label><span data-i18n="geoRotation">Rotation (°)</span><input id="geoRot" type="number" step="any" value="0"></label>
+        <label><span data-i18n="geoEasting">Origin easting</span><input id="geoE" type="number" step="any" required></label>
+        <label><span data-i18n="geoNorthing">Origin northing</span><input id="geoN" type="number" step="any" required></label>
+        <label><span data-i18n="geoHeight">Origin height</span><input id="geoH" type="number" step="any" value="0"></label>
+        <button type="submit" class="btn" data-i18n="geoApply">Apply</button>
+        <p class="hint span2" data-i18n="geoHint">Enter the projected coordinates of the model origin (0,0,0). Values are remembered in this browser.</p>
+      </form>
+    </section>
+
+    <section class="step disabled" id="stepAssets">
+      <h2><span class="num">3</span><span data-i18n="stepAssets">Forma Build Assets</span><span class="optional" data-i18n="optional">optional</span></h2>
+      <label class="drop" id="assetDrop">
+        <input type="file" id="assetFile" accept=".xlsx,.xls,.csv" hidden>
+        <span data-i18n="dropAssets">Drop the Assets export (.xlsx or .csv) or click to choose</span>
+      </label>
+      <div class="status" id="assetStatus"></div>
+      <div id="assetConfig" class="hidden">
+        <h3 data-i18n="joinTitle">Link assets to IFC objects</h3>
+        <div class="grid">
+          <label><span data-i18n="joinExcel">Assets column</span><select id="joinCol"></select></label>
+          <label><span data-i18n="joinIfc">IFC attribute</span><select id="joinField"></select></label>
+        </div>
+        <div class="status" id="joinStatus"></div>
+
+        <div id="priorityBox" class="hidden">
+          <h3 data-i18n="priorityTitle">Position of linked assets</h3>
+          <select id="priority" class="full">
+            <option value="ifc" data-i18n="priorityIfc">IFC geometry (keep the model as it is)</option>
+            <option value="asset" data-i18n="priorityAsset">Asset latitude / longitude (move the object)</option>
+          </select>
+          <div class="status" id="priorityStatus"></div>
+        </div>
+
+        <h3 data-i18n="linksTitle">Links to Autodesk Forma</h3>
+        <label class="check"><input type="checkbox" id="linksOn" checked> <span data-i18n="linksOn">Create Forma links (Asset, Files, Packages, Photos, Sheets, Forms, Correspondence, Issues)</span></label>
+        <label class="stack"><span data-i18n="projectId">Forma project ID or any project URL</span><input id="projectId" placeholder="b0f201d9-20b1-4c1e-878e-d5d6b1cd9b3f"></label>
+        <div class="status" id="projectStatus"></div>
+
+        <h3><span data-i18n="fieldsTitle">Asset attributes in the SLPK</span>
+          <span class="mini"><a href="#" id="fieldsAll" data-i18n="all">all</a> · <a href="#" id="fieldsNone" data-i18n="none">none</a></span></h3>
+        <div id="fieldList" class="fields"></div>
+        <button type="button" class="btn ghost" id="assetRemove" data-i18n="removeAssets">Remove assets</button>
+      </div>
+    </section>
+
+    <section class="step disabled" id="stepExport">
+      <h2><span class="num">4</span><span data-i18n="stepExport">Export SLPK</span></h2>
+      <label class="stack"><span data-i18n="layerName">Layer name</span><input id="layerName"></label>
+      <label class="stack"><span data-i18n="outCrs">Coordinate system of the SLPK</span>
+        <select id="crsMode" class="full">
+          <option value="webmerc" data-i18n="crsWebMerc">WGS 84 / Web Mercator (EPSG:3857) · global scenes, recommended</option>
+          <option value="project" data-i18n="crsProject">Same as the IFC · local scenes</option>
+        </select></label>
+      <label class="check hidden" id="onlyAssetsBox"><input type="checkbox" id="onlyAssets"> <span data-i18n="onlyAssets">Export only the objects linked to assets (and markers)</span></label>
+      <button type="button" class="btn wide" id="exportBtn" data-i18n="exportBtn" disabled>Create and download SLPK</button>
+      <div class="status" id="exportStatus"></div>
+      <p class="hint"><span data-i18n="exportHint">Then upload the .slpk to ArcGIS Online (Content → New item → Your device, and publish it as a hosted scene layer), or open it with no account in SLPK Viewer:</span>
+        <a href="https://diegogonzalezcloud.github.io/slpk-viewer/" target="_blank" rel="noopener" data-i18n="viewerLink">Open SLPK Viewer ↗</a></p>
+    </section>
+  </aside>
+
+  <section class="viewport">
+    <div id="view3d"></div>
+    <div class="empty" id="emptyView" data-i18n="emptyView">Your model will appear here</div>
+    <div class="props hidden" id="props"></div>
+    <div class="legend hidden" id="legend"></div>
+    <div class="viewmode hidden" id="viewMode" role="group">
+      <button type="button" data-mode="status" class="on" data-i18n="viewStatus">Asset status</button>
+      <button type="button" data-mode="original" data-i18n="viewOriginal">Original colours</button>
+    </div>
+  </section>
+</main>
+
+<dialog id="aboutDlg" class="about">
+  <h2 data-i18n="about">About</h2>
+  <p data-i18n="aboutWhat">ifc-2-SLPK converts an IFC model into an Esri Scene Layer Package (SLPK), entirely in your browser. Optionally, an Autodesk Forma Build Assets export adds asset data, status colours and links back to Forma.</p>
+  <p><a href="https://github.com/diegogonzalezcloud/ifc-2-SLPK" target="_blank" rel="noopener">GitHub · ifc-2-SLPK</a> · <a href="https://diegogonzalezcloud.github.io/slpk-viewer/" target="_blank" rel="noopener">SLPK Viewer</a> · <a href="https://github.com/Esri/i3s-spec" target="_blank" rel="noopener">Esri I3S / SLPK specification</a></p>
+  <p><span data-i18n="aboutBy">Developed by</span> <a href="https://www.linkedin.com/in/diegogonzalezpascual/" target="_blank" rel="noopener">Diego González Pascual</a> <span data-i18n="aboutWith">with Claude Code.</span></p>
+  <p class="disclaimer" data-i18n="aboutAsIs">This app is provided "as is", without warranty of any kind. It is not an official Autodesk or Esri solution. It is provided for demonstration purposes only, and any professional use is at the user's own responsibility.</p>
+  <form method="dialog"><button class="btn" data-i18n="close">Close</button></form>
+</dialog>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

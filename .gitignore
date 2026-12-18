@@ -1,0 +1,11 @@
+# Local notes, drafts and working files: not part of the public repository
+posts-*.md
+plan-*.md
+/testdata/
+/dist/
+/*.xlsx
+/.claude/
+node_modules/
+Thumbs.db
+.DS_Store
+/urban_S500_forma_assets.ifc
