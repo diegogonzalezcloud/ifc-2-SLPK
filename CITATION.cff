@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "ifc-2-SLPK: IFC to Esri SLPK converter in the browser"
+abstract: "Browser-based converter from IFC (BIM) models to Esri SLPK / I3S 3D object scene layers, with georeferencing and optional Autodesk Forma Build Assets attributes and links."
+authors:
+  - given-names: "Diego"
+    family-names: "González Pascual"
+repository-code: "https://github.com/diegogonzalezcloud/ifc-2-SLPK"
+url: "https://diegogonzalezcloud.github.io/ifc-2-SLPK/"
+license: MIT
+keywords:
+  - "IFC"
+  - "SLPK"
+  - "I3S"
+  - "BIM"
+  - "GIS"
+  - "GeoBIM"
+  - "ArcGIS"
+  - "Autodesk Forma"
